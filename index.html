@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phòng Thí Nghiệm Ảo Khoa học tự nhiên 8 - Khối Lượng Riêng & Áp Suất</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --danger: #dc2626;
+      --success: #15803d;
+      --warning: #b45309;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 32px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #fff;
+      padding: 16px 20px 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      position: relative;
+      text-align: center;
+    }
+
+    .lang-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      backdrop-filter: blur(4px);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.88);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .lang-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .lang-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.2);
+    }
+
+    header h1 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      opacity: 0.94;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 16px 0;
+      flex-wrap: wrap;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px 10px 0 0;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover { background: var(--primary-light); color: var(--primary); }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border-radius: 0 12px 12px 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .panel { border-radius: 12px; }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .poe-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.84);
+      color: #fff;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      backdrop-filter: blur(4px);
+    }
+
+    .poe-overlay.show { display: flex; }
+
+    .poe-overlay h3 {
+      font-size: 1.18rem;
+      margin-bottom: 8px;
+      color: #fde047;
+    }
+
+    .poe-overlay p {
+      font-size: 0.95rem;
+      max-width: 440px;
+      margin-bottom: 16px;
+      color: #e2e8f0;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .card-box > h3 {
+      font-size: 0.98rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .card-header h3 {
+      font-size: 0.96rem;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .eye-master-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .eye-master-btn:hover {
+      background: #dbeafe;
+    }
+
+    .eye-master-btn.is-hidden-state {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .eye-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .eye-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .eye-btn.is-hidden {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #b45309;
+    }
+
+    .control-row {
+      margin-bottom: 10px;
+    }
+
+    .control-row:last-child { margin-bottom: 0; }
+
+    .control-row label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .val-badge {
+      color: var(--primary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    select, input[type="range"] {
+      width: 100%;
+    }
+
+    select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.9rem;
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .metric {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .metric .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .metric .value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .metric .value.is-masked {
+      color: #94a3b8 !important;
+      letter-spacing: 2px;
+    }
+
+    .metric.highlight {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .status-wrap {
+      margin-top: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.89rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .status-info { background: #e0f2fe; color: #075985; border-left: 4px solid #0284c7; }
+    .status-success { background: #dcfce7; color: #166534; border-left: 4px solid #16a34a; }
+    .status-warn { background: #fef3c7; color: #92400e; border-left: 4px solid #d97706; }
+
+    .poe-box {
+      margin-top: 16px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .poe-box h4 {
+      color: #92400e;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .poe-box p {
+      font-size: 0.88rem;
+      color: #451a03;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="lang-bar">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" id="langBtnVi" onclick="setLanguage('vi')">🇻🇳 Tiếng Việt</button>
+          <button type="button" class="lang-btn" id="langBtnEn" onclick="setLanguage('en')">🇬🇧 English</button>
+        </div>
+      </div>
+      <h1 data-i18n="headerTitle">PHÒNG THÍ NGHIỆM ẢO TƯƠNG TÁC – KHOA HỌC TỰ NHIÊN 8</h1>
+      <p data-i18n="headerSubtitle">Chủ đề: Khối lượng riêng – Lực đẩy Archimedes – Áp suất | Kĩ thuật dạy học POE (Dự đoán – Quan sát – Giải thích)</p>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab1', this)" data-i18n="tab1Btn">1. Khối lượng riêng & Chìm – Nổi</button>
+    <button class="tab-btn" onclick="switchTab('tab2', this)" data-i18n="tab2Btn">2. Lực đẩy Archimedes & Độ sâu</button>
+    <button class="tab-btn" onclick="switchTab('tab3', this)" data-i18n="tab3Btn">3. Áp suất chất rắn & chất lỏng</button>
+  </div>
+
+  <div class="container">
+    <!-- ==================== TAB 1 ==================== -->
+    <section id="tab1" class="panel active">
+      <div class="grid-2">
+        <div>
+          <div class="canvas-wrap">
+            <canvas id="canvas1" width="620" height="450"></canvas>
+            <div id="poeOverlay1" class="poe-overlay">
+              <h3 data-i18n="poeStep1Title">BƯỚC 1 – DỰ ĐOÁN (P - PREDICT)</h3>
+              <p id="poePrompt1" data-i18n-html="poePrompt1">Học sinh quan sát thông số vật và chất lỏng bên phải, thảo luận nhóm để dự đoán: Vật sẽ CHÌM, LƠ LỬNG hay NỔI? So sánh độ lớn trọng lượng P và lực đẩy F<sub>A</sub>.</p>
+              <button class="btn btn-warning" onclick="revealPOE1()" data-i18n="poeReveal1">Thả vật & Kiểm chứng ngay (O - Quan sát)</button>
+            </div>
+          </div>
+
+          <div class="poe-box">
+            <h4 data-i18n="poeBox1Title">Tình huống POE kiểm chứng: "Vật nặng hơn thì chìm?"</h4>
+            <p data-i18n-html="poeBox1Desc">Thử đặt <strong>Khối gỗ 3,5 kg</strong> (thể tích 5 lít) rồi so sánh với <strong>Viên sắt 1,56 kg</strong> (thể tích 0,2 lít) khi thả vào nước. Khối gỗ nặng gấp đôi viên sắt nhưng vật nào nổi?</p>
+            <div class="btn-group">
+              <button class="btn btn-primary" onclick="loadPreset1('heavyWood')" data-i18n="presetWood">Nạp nhanh: Gỗ nặng 3,5 kg</button>
+              <button class="btn btn-accent" onclick="loadPreset1('lightIron')" data-i18n="presetIron">Nạp nhanh: Sắt nhẹ 1,56 kg</button>
+              <button class="btn btn-warning" onclick="enablePOE1()" data-i18n="enablePoeHide">Ẩn kết quả (Bật POE)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="card-box">
+            <h3 data-i18n="t1SetupTitle">Thiết lập thí nghiệm</h3>
+            <div class="control-row">
+              <label><span data-i18n="t1MatLabel">Chất liệu vật:</span></label>
+              <select id="t1Material" onchange="onMaterialChange1()">
+                <option value="700" data-i18n="matOak">Gỗ sồi (D = 700 kg/m³)</option>
+                <option value="920" data-i18n="matIce">Nước đá (D = 920 kg/m³)</option>
+                <option value="1000" data-i18n="matWaterRef">Vật chuẩn bằng nước (D = 1000 kg/m³)</option>
+                <option value="1380" data-i18n="matPvc">Nhựa PVC (D = 1380 kg/m³)</option>
+                <option value="2700" data-i18n="matAl">Nhôm (D = 2700 kg/m³)</option>
+                <option value="7800" data-i18n="matIron">Sắt (D = 7800 kg/m³)</option>
+                <option value="custom" data-i18n="matCustom">Tự điều chỉnh khối lượng riêng D</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <label>
+                <span data-i18n-html="t1DLabel">Khối lượng riêng vật (D<sub>vật</sub>):</span>
+                <span class="val-badge" id="t1DVal">700 kg/m³</span>
+              </label>
+              <input type="range" id="t1D" min="200" max="8000" step="20" value="700" oninput="onCustomD1()" />
+            </div>
+
+            <div class="control-row">
+              <label>
+                <span data-i18n="t1VLabel">Thể tích vật (V):</span>
+                <span class="val-badge" id="t1VVal">5.0 dm³ (lít)</span>
+              </label>
+              <input type="range" id="t1V" min="0.2" max="5.0" step="0.1" value="5.0" oninput="updateTab1()" />
+            </div>
+
+            <div class="control-row">
+              <label><span data-i18n="t1LiqLabel">Chất lỏng trong bể:</span></label>
+              <select id="t1Liquid" onchange="updateTab1()">
+                <option value="800" data-i18n="liqOil">Dầu ăn (D = 800 kg/m³)</option>
+                <option value="1000" selected data-i18n="liqPureWater">Nước tinh khiết (D = 1000 kg/m³)</option>
+                <option value="1200" data-i18n="liqSatSalt">Nước muối bão hòa (D = 1200 kg/m³)</option>
+                <option value="1260" data-i18n="liqGlycerin">Glycerin (D = 1260 kg/m³)</option>
+              </select>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="t1ShowVectors" checked onchange="updateTab1()" />
+              <span data-i18n-html="t1ShowVecLabel">Hiển thị vectơ Trọng lượng (P) và Lực đẩy (F<sub>A</sub>)</span>
+            </label>
+          </div>
+
+          <div class="card-box">
+            <div class="card-header">
+              <h3 data-i18n="t1MeasureTitle">Số liệu đo trực tiếp (g = 10 m/s²)</h3>
+              <button class="eye-master-btn" id="masterBtn_tab1" onclick="toggleGroup('tab1')"></button>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric">
+                <div class="metric-head">
+                  <div class="label" data-i18n="t1MassLabel">Khối lượng vật (m = D·V)</div>
+                  <button class="eye-btn" data-eye="t1Mass" onclick="toggleField('t1Mass')"></button>
+                </div>
+                <div class="value" id="t1Mass">3.50 kg</div>
+              </div>
+              <div class="metric">
+                <div class="metric-head">
+                  <div class="label" data-i18n="t1PLabel">Trọng lượng (P = 10·m)</div>
+                  <button class="eye-btn" data-eye="t1P" onclick="toggleField('t1P')"></button>
+                </div>
+                <div class="value" id="t1P" style="color:#dc2626">35.0 N</div>
+              </div>
+              <div class="metric highlight">
+                <div class="metric-head">
+                  <div class="label" data-i18n-html="t1VsubLabel">Thể tích phần chìm (V<sub>chìm</sub>)</div>
+                  <button class="eye-btn" data-eye="t1Vsub" onclick="toggleField('t1Vsub')"></button>
+                </div>
+                <div class="value" id="t1Vsub">3.50 lít</div>
+              </div>
+              <div class="metric highlight">
+                <div class="metric-head">
+                  <div class="label" data-i18n-html="t1FALabel">Lực đẩy Archimedes (F<sub>A</sub>)</div>
+                  <button class="eye-btn" data-eye="t1FA" onclick="toggleField('t1FA')"></button>
+                </div>
+                <div class="value" id="t1FA" style="color:#0284c7">35.0 N</div>
+              </div>
+            </div>
+            <div id="t1StatusWrap" class="status-wrap status-success">
+              <div id="t1Status"></div>
+              <button class="eye-btn" data-eye="t1Status" onclick="toggleField('t1Status')"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2 ==================== -->
+    <section id="tab2" class="panel">
+      <div class="grid-2">
+        <div>
+          <div class="canvas-wrap">
+            <canvas id="canvas2" width="620" height="430"></canvas>
+            <div id="poeOverlay2" class="poe-overlay">
+              <h3 data-i18n="poeStep1Title">BƯỚC 1 – DỰ ĐOÁN (P - PREDICT)</h3>
+              <p data-i18n-html="poePrompt2">Khi vật ĐÃ NGẬP HOÀN TOÀN trong nước, nếu tiếp tục hạ vật xuống sâu hơn nữa (tăng độ sâu h), số chỉ lực kế và lực đẩy F<sub>A</sub> sẽ tăng, giảm hay không đổi?</p>
+              <button class="btn btn-warning" onclick="revealPOE2()" data-i18n="poeRevealOpen">Mở mô phỏng kiểm chứng (O - Quan sát)</button>
+            </div>
+          </div>
+
+          <div class="poe-box">
+            <h4 data-i18n-html="poeBox2Title">Tình huống POE kiểm chứng: "Càng xuống sâu F<sub>A</sub> càng tăng?"</h4>
+            <p data-i18n-html="poeBox2Desc">Kéo thanh trượt <strong>Độ hạ vật</strong> từ 0% đến 100%. Quan sát vòi bình tràn: khi vật ngập dần, nước tràn ra rồi tự ngừng chảy sau 2 giây đứng yên; khi vật đã ngập hoàn toàn (từ 52% đến 95%), nước có tràn thêm nữa không?</p>
+            <div class="btn-group">
+              <button class="btn btn-primary" onclick="setDepth2(0)" data-i18n="presetD0">1. Ở không khí</button>
+              <button class="btn btn-primary" onclick="setDepth2(36)" data-i18n="presetD36">2. Ngập một nửa</button>
+              <button class="btn btn-accent" onclick="setDepth2(52)" data-i18n="presetD52">3. Vừa ngập hẳn</button>
+              <button class="btn btn-accent" onclick="setDepth2(95)" data-i18n="presetD95">4. Hạ sát đáy</button>
+              <button class="btn btn-warning" onclick="enablePOE2()" data-i18n="enablePoeShort">Bật POE</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="card-box">
+            <h3 data-i18n="t2CtrlTitle">Điều khiển lực kế & bình tràn</h3>
+            <div class="control-row">
+              <label>
+                <span data-i18n="t2DepthLabel">Độ hạ vật (kéo để nhúng xuống):</span>
+                <span class="val-badge" id="t2DepthVal">0%</span>
+              </label>
+              <input type="range" id="t2Depth" min="0" max="100" step="1" value="0" oninput="updateTab2()" />
+            </div>
+
+            <div class="control-row">
+              <label>
+                <span data-i18n="t2VLabel">Thể tích vật nặng (V):</span>
+                <span class="val-badge" id="t2VVal">300 cm³</span>
+              </label>
+              <input type="range" id="t2V" min="100" max="500" step="50" value="300" oninput="updateTab2()" />
+            </div>
+
+            <div class="control-row">
+              <label><span data-i18n="t2MatLabel">Chất liệu vật nặng:</span></label>
+              <select id="t2Mat" onchange="updateTab2()">
+                <option value="2700" data-i18n="matAl">Nhôm (D = 2700 kg/m³)</option>
+                <option value="7800" selected data-i18n="matIron">Sắt (D = 7800 kg/m³)</option>
+                <option value="8900" data-i18n="matCopper">Đồng (D = 8900 kg/m³)</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <label><span data-i18n="t2LiqLabel">Chất lỏng trong bình tràn:</span></label>
+              <select id="t2Liq" onchange="updateTab2()">
+                <option value="800" data-i18n="liqOilSpec">Dầu ăn (d = 8 000 N/m³)</option>
+                <option value="1000" selected data-i18n="liqWaterSpec">Nước (d = 10 000 N/m³)</option>
+                <option value="1200" data-i18n="liqSaltSpec">Nước muối (d = 12 000 N/m³)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <div class="card-header">
+              <h3 data-i18n="t2TableTitle">Bảng số liệu thực nghiệm</h3>
+              <button class="eye-master-btn" id="masterBtn_tab2" onclick="toggleGroup('tab2')"></button>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric">
+                <div class="metric-head">
+                  <div class="label" data-i18n="t2PLabel">Trọng lượng ngoài KK (P)</div>
+                  <button class="eye-btn" data-eye="t2P" onclick="toggleField('t2P')"></button>
+                </div>
+                <div class="value" id="t2P">23.40 N</div>
+              </div>
+              <div class="metric">
+                <div class="metric-head">
+                  <div class="label" data-i18n="t2FLabel">Số chỉ lực kế (F)</div>
+                  <button class="eye-btn" data-eye="t2F" onclick="toggleField('t2F')"></button>
+                </div>
+                <div class="value" id="t2F" style="color:#1d4ed8">23.40 N</div>
+              </div>
+              <div class="metric highlight">
+                <div class="metric-head">
+                  <div class="label" data-i18n-html="t2FALabel">Lực đẩy F<sub>A</sub> = P − F</div>
+                  <button class="eye-btn" data-eye="t2FA" onclick="toggleField('t2FA')"></button>
+                </div>
+                <div class="value" id="t2FA" style="color:#15803d">0.00 N</div>
+              </div>
+              <div class="metric highlight">
+                <div class="metric-head">
+                  <div class="label" data-i18n-html="t2OverflowLabel">Trọng lượng nước tràn (P<sub>tràn</sub>)</div>
+                  <button class="eye-btn" data-eye="t2Overflow" onclick="toggleField('t2Overflow')"></button>
+                </div>
+                <div class="value" id="t2Overflow" style="color:#0f766e">0.00 N</div>
+              </div>
+            </div>
+            <div id="t2StatusWrap" class="status-wrap status-info">
+              <div id="t2Status"></div>
+              <button class="eye-btn" data-eye="t2Status" onclick="toggleField('t2Status')"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3 ==================== -->
+    <section id="tab3" class="panel">
+      <div class="sub-tabs">
+        <button class="btn btn-outline active" id="subSolidBtn" onclick="switchSubTab3('solid')" data-i18n="subSolidBtn">Phần A: Áp suất chất rắn (p = F/S)</button>
+        <button class="btn btn-outline" id="subLiquidBtn" onclick="switchSubTab3('liquid')" data-i18n="subLiquidBtn">Phần B: Áp suất chất lỏng (Màng cao su & Áp kế)</button>
+      </div>
+
+      <!-- SUB A: SOLID -->
+      <div id="subSolid" class="grid-2">
+        <div>
+          <div class="canvas-wrap">
+            <canvas id="canvas3a" width="620" height="390"></canvas>
+          </div>
+          <div class="poe-box">
+            <h4 data-i18n="poeBox3aTitle">Tình huống POE: Giữ nguyên 1 viên gạch, làm sao để gạch lún sâu gấp 4 lần?</h4>
+            <p data-i18n-html="poeBox3aDesc">Thử chuyển tư thế đặt viên gạch (20 cm × 10 cm × 5 cm) từ <strong>Đặt nằm ngang</strong> sang <strong>Đặt đứng</strong>. Áp lực F không đổi, nhưng diện tích bị ép S giảm 4 lần nên áp suất p tăng 4 lần!</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="card-box">
+            <h3 data-i18n="t3aCtrlTitle">Điều chỉnh viên gạch trên khối xốp</h3>
+            <div class="control-row">
+              <label><span data-i18n="t3aOriLabel">Tư thế đặt gạch (kích thước 20 × 10 × 5 cm):</span></label>
+              <div class="btn-group" style="margin-top:6px">
+                <button class="btn btn-outline active" id="oriFlat" onclick="setOrientation('flat')" data-i18n="oriFlat">Nằm ngang (200 cm²)</button>
+                <button class="btn btn-outline" id="oriSide" onclick="setOrientation('side')" data-i18n="oriSide">Nằm nghiêng (100 cm²)</button>
+                <button class="btn btn-outline" id="oriStand" onclick="setOrientation('stand')" data-i18n="oriStand">Đặt đứng (50 cm²)</button>
+              </div>
+            </div>
+
+            <div class="control-row" style="margin-top:12px">
+              <label>
+                <span data-i18n="t3aCountLabel">Số viên gạch chồng lên nhau (mỗi viên 2 kg):</span>
+                <span class="val-badge" id="t3CountVal">1 viên</span>
+              </label>
+              <input type="range" id="t3Count" min="1" max="4" step="1" value="1" oninput="updateTab3Solid()" />
+            </div>
+          </div>
+
+          <div class="card-box">
+            <div class="card-header">
+              <h3 data-i18n="t3aResultTitle">Kết quả tính áp suất chất rắn</h3>
+              <button class="eye-master-btn" id="masterBtn_tab3a" onclick="toggleGroup('tab3a')"></button>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric">
+                <div class="metric-head">
+                  <div class="label" data-i18n="t3ForceLabel">Áp lực tác dụng (F = P)</div>
+                  <button class="eye-btn" data-eye="t3Force" onclick="toggleField('t3Force')"></button>
+                </div>
+                <div class="value" id="t3Force">20 N</div>
+              </div>
+              <div class="metric">
+                <div class="metric-head">
+                  <div class="label" data-i18n="t3AreaLabel">Diện tích bị ép (S)</div>
+                  <button class="eye-btn" data-eye="t3Area" onclick="toggleField('t3Area')"></button>
+                </div>
+                <div class="value" id="t3Area">0.020 m²</div>
+              </div>
+              <div class="metric highlight" style="grid-column: span 2;">
+                <div class="metric-head">
+                  <div class="label" data-i18n="t3PressureLabel">Áp suất tác dụng lên khối xốp (p = F / S)</div>
+                  <button class="eye-btn" data-eye="t3Pressure" onclick="toggleField('t3Pressure')"></button>
+                </div>
+                <div class="value" id="t3Pressure" style="color:#dc2626; font-size:1.3rem;">1 000 Pa (N/m²)</div>
+              </div>
+            </div>
+            <div id="t3SolidStatusWrap" class="status-wrap status-info">
+              <div id="t3SolidStatus"></div>
+              <button class="eye-btn" data-eye="t3SolidStatus" onclick="toggleField('t3SolidStatus')"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB B: LIQUID (MEMBRANES + PRESSURE PROBE) -->
+      <div id="subLiquid" class="grid-2" style="display:none;">
+        <div>
+          <div class="canvas-wrap">
+            <canvas id="canvas3b" width="620" height="410"></canvas>
+            <div id="poeOverlay3b" class="poe-overlay">
+              <h3 data-i18n="poeStep1Title">BƯỚC 1 – DỰ ĐOÁN (P - PREDICT)</h3>
+              <p data-i18n-html="poePrompt3b">1. Trong 3 màng cao su mỏng A, B, C bịt ở thành bình, màng nào phồng căng nhất?<br>2. Giữ nguyên độ sâu h của đầu dò áp suất nhưng xoay màng theo 3 phương (xuống – ngang – lên), số chỉ áp kế có thay đổi không?</p>
+              <button class="btn btn-warning" onclick="revealPOE3b()" data-i18n="poeRevealOpen">Mở mô phỏng kiểm chứng (O - Quan sát)</button>
+            </div>
+          </div>
+          <div class="poe-box">
+            <h4 data-i18n="poeBox3bTitle">Tình huống POE kiểm chứng áp suất chất lỏng</h4>
+            <p data-i18n-html="poeBox3bDesc">Quan sát <strong>độ phồng của 3 màng cao su A, B, C</strong> trên thành bình (càng sâu, áp suất càng lớn nên màng càng phồng căng). Tiếp đó, thử kéo <strong>đầu dò áp suất</strong> và bấm <strong>xoay 3 hướng</strong> tại cùng một độ sâu h.</p>
+            <div class="btn-group">
+              <button class="btn btn-warning" onclick="enablePOE3b()" data-i18n="enablePoeHide">Ẩn kết quả (Bật POE)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="card-box">
+            <h3 data-i18n="t3bCtrlTitle">Điều chỉnh cột chất lỏng & Đầu dò áp suất</h3>
+            <div class="control-row">
+              <label>
+                <span data-i18n="t3bHLabel">Chiều cao mực chất lỏng (H):</span>
+                <span class="val-badge" id="t3HVal">100 cm</span>
+              </label>
+              <input type="range" id="t3H" min="30" max="100" step="2" value="100" oninput="onLiquidHeightChange3b()" />
+            </div>
+
+            <div class="control-row">
+              <label>
+                <span data-i18n="t3bProbeHLabel">Độ sâu đầu dò tính từ mặt thoáng (h):</span>
+                <span class="val-badge" id="t3ProbeHVal">60 cm</span>
+              </label>
+              <input type="range" id="t3ProbeH" min="0" max="100" step="2" value="60" oninput="updateTab3Liquid()" />
+            </div>
+
+            <div class="control-row">
+              <label><span data-i18n="t3bDirLabel">Phương của màng cảm biến đầu dò:</span></label>
+              <div class="btn-group" style="margin-top:6px">
+                <button class="btn btn-outline active" id="dirDown" onclick="setProbeDir('down')" data-i18n="dirDown">Hướng xuống</button>
+                <button class="btn btn-outline" id="dirSide" onclick="setProbeDir('side')" data-i18n="dirSide">Nằm ngang</button>
+                <button class="btn btn-outline" id="dirUp" onclick="setProbeDir('up')" data-i18n="dirUp">Hướng lên</button>
+              </div>
+            </div>
+
+            <div class="control-row" style="margin-top:10px">
+              <label><span data-i18n="t3bLiqLabel">Loại chất lỏng:</span></label>
+              <select id="t3LiqType" onchange="updateTab3Liquid()">
+                <option value="800" data-i18n="liqOilSpec">Dầu ăn (d = 8 000 N/m³)</option>
+                <option value="1000" selected data-i18n="liqWaterSpec">Nước (d = 10 000 N/m³)</option>
+                <option value="1200" data-i18n="liqSaltSpec">Nước muối (d = 12 000 N/m³)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <div class="card-header">
+              <h3 data-i18n="t3bMeasureTitle">Số đo áp suất chất lỏng (p = d · h)</h3>
+              <button class="eye-master-btn" id="masterBtn_tab3b" onclick="toggleGroup('tab3b')"></button>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric">
+                <div class="metric-head">
+                  <div class="label" data-i18n="t3pALabel">Màng A (cách đáy 70 cm)</div>
+                  <button class="eye-btn" data-eye="t3pA" onclick="toggleField('t3pA')"></button>
+                </div>
+                <div class="value" id="t3pA">3 000 Pa</div>
+              </div>
+              <div class="metric">
+                <div class="metric-head">
+                  <div class="label" data-i18n="t3pBLabel">Màng B (cách đáy 45 cm)</div>
+                  <button class="eye-btn" data-eye="t3pB" onclick="toggleField('t3pB')"></button>
+                </div>
+                <div class="value" id="t3pB">5 500 Pa</div>
+              </div>
+              <div class="metric">
+                <div class="metric-head">
+                  <div class="label" data-i18n="t3pCLabel">Màng C (cách đáy 20 cm)</div>
+                  <button class="eye-btn" data-eye="t3pC" onclick="toggleField('t3pC')"></button>
+                </div>
+                <div class="value" id="t3pC">8 000 Pa</div>
+              </div>
+              <div class="metric highlight">
+                <div class="metric-head">
+                  <div class="label" data-i18n="t3pProbeLabel">Áp kế đầu dò tại độ sâu h</div>
+                  <button class="eye-btn" data-eye="t3pProbe" onclick="toggleField('t3pProbe')"></button>
+                </div>
+                <div class="value" id="t3pProbe" style="color:#dc2626">6 000 Pa</div>
+              </div>
+            </div>
+            <div id="t3LiquidStatusWrap" class="status-wrap status-success">
+              <div id="t3LiquidStatus"></div>
+              <button class="eye-btn" data-eye="t3LiquidStatus" onclick="toggleField('t3LiquidStatus')"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ============== BILINGUAL I18N DICTIONARY ==============
+    let currentLang = 'vi';
+
+    const I18N = {
+      vi: {
+        pageTitle: 'Phòng Thí Nghiệm Ảo Khoa học tự nhiên 8 - Khối Lượng Riêng & Áp Suất',
+        headerTitle: 'PHÒNG THÍ NGHIỆM ẢO TƯƠNG TÁC – KHOA HỌC TỰ NHIÊN 8',
+        headerSubtitle: 'Chủ đề: Khối lượng riêng – Lực đẩy Archimedes – Áp suất | Kĩ thuật dạy học POE (Dự đoán – Quan sát – Giải thích)',
+        tab1Btn: '1. Khối lượng riêng & Chìm – Nổi',
+        tab2Btn: '2. Lực đẩy Archimedes & Độ sâu',
+        tab3Btn: '3. Áp suất chất rắn & chất lỏng',
+
+        poeStep1Title: 'BƯỚC 1 – DỰ ĐOÁN (P - PREDICT)',
+        poePrompt1: 'Học sinh quan sát thông số vật và chất lỏng bên phải, thảo luận nhóm để dự đoán: Vật sẽ CHÌM, LƠ LỬNG hay NỔI? So sánh độ lớn trọng lượng P và lực đẩy F<sub>A</sub>.',
+        poeReveal1: 'Thả vật & Kiểm chứng ngay (O - Quan sát)',
+        poeRevealOpen: 'Mở mô phỏng kiểm chứng (O - Quan sát)',
+
+        poeBox1Title: 'Tình huống POE kiểm chứng: "Vật nặng hơn thì chìm?"',
+        poeBox1Desc: 'Thử đặt <strong>Khối gỗ 3,5 kg</strong> (thể tích 5 lít) rồi so sánh với <strong>Viên sắt 1,56 kg</strong> (thể tích 0,2 lít) khi thả vào nước. Khối gỗ nặng gấp đôi viên sắt nhưng vật nào nổi?',
+        presetWood: 'Nạp nhanh: Gỗ nặng 3,5 kg',
+        presetIron: 'Nạp nhanh: Sắt nhẹ 1,56 kg',
+        enablePoeHide: 'Ẩn kết quả (Bật POE)',
+        enablePoeShort: 'Bật POE',
+
+        t1SetupTitle: 'Thiết lập thí nghiệm',
+        t1MatLabel: 'Chất liệu vật:',
+        matOak: 'Gỗ sồi (D = 700 kg/m³)',
+        matIce: 'Nước đá (D = 920 kg/m³)',
+        matWaterRef: 'Vật chuẩn bằng nước (D = 1000 kg/m³)',
+        matPvc: 'Nhựa PVC (D = 1380 kg/m³)',
+        matAl: 'Nhôm (D = 2700 kg/m³)',
+        matIron: 'Sắt (D = 7800 kg/m³)',
+        matCopper: 'Đồng (D = 8900 kg/m³)',
+        matCustom: 'Tự điều chỉnh khối lượng riêng D',
+        t1DLabel: 'Khối lượng riêng vật (D<sub>vật</sub>):',
+        t1VLabel: 'Thể tích vật (V):',
+        t1LiqLabel: 'Chất lỏng trong bể:',
+        liqOil: 'Dầu ăn (D = 800 kg/m³)',
+        liqPureWater: 'Nước tinh khiết (D = 1000 kg/m³)',
+        liqSatSalt: 'Nước muối bão hòa (D = 1200 kg/m³)',
+        liqGlycerin: 'Glycerin (D = 1260 kg/m³)',
+        t1ShowVecLabel: 'Hiển thị vectơ Trọng lượng (P) và Lực đẩy (F<sub>A</sub>)',
+
+        t1MeasureTitle: 'Số liệu đo trực tiếp (g = 10 m/s²)',
+        t1MassLabel: 'Khối lượng vật (m = D·V)',
+        t1PLabel: 'Trọng lượng (P = 10·m)',
+        t1VsubLabel: 'Thể tích phần chìm (V<sub>chìm</sub>)',
+        t1FALabel: 'Lực đẩy Archimedes (F<sub>A</sub>)',
+        unitLiter: 'lít',
+        unitDm3Liter: (v) => `${v.toFixed(1)} dm³ (lít)`,
+
+        t1FloatStatus: (D, Dl, pct) => `Trạng thái: <strong>Vật NỔI</strong> (D<sub>vật</sub> = ${D} kg/m³ nhỏ hơn D<sub>lỏng</sub> = ${Dl} kg/m³). Tỉ lệ phần chìm: ${pct}%. Khi vật nổi cân bằng: <strong>F<sub>A</sub> = P</strong>.`,
+        t1SuspendStatus: (D) => `Trạng thái: <strong>Vật LƠ LỬNG</strong> trong chất lỏng (D<sub>vật</sub> = D<sub>lỏng</sub> = ${D} kg/m³). Lực đẩy <strong>F<sub>A</sub> = P</strong>.`,
+        t1SinkStatus: (D, Dl) => `Trạng thái: <strong>Vật CHÌM</strong> xuống đáy (D<sub>vật</sub> = ${D} kg/m³ lớn hơn D<sub>lỏng</sub> = ${Dl} kg/m³). Trọng lượng <strong>P lớn hơn F<sub>A</sub></strong>.`,
+
+        poePrompt2: 'Khi vật ĐÃ NGẬP HOÀN TOÀN trong nước, nếu tiếp tục hạ vật xuống sâu hơn nữa (tăng độ sâu h), số chỉ lực kế và lực đẩy F<sub>A</sub> sẽ tăng, giảm hay không đổi?',
+        poeBox2Title: 'Tình huống POE kiểm chứng: "Càng xuống sâu F<sub>A</sub> càng tăng?"',
+        poeBox2Desc: 'Kéo thanh trượt <strong>Độ hạ vật</strong> từ 0% đến 100%. Quan sát vòi bình tràn: khi vật ngập dần, nước tràn ra rồi tự ngừng chảy sau 2 giây đứng yên; khi vật đã ngập hoàn toàn (từ 52% đến 95%), nước có tràn thêm nữa không?',
+        presetD0: '1. Ở không khí',
+        presetD36: '2. Ngập một nửa',
+        presetD52: '3. Vừa ngập hẳn',
+        presetD95: '4. Hạ sát đáy',
+
+        t2CtrlTitle: 'Điều khiển lực kế & bình tràn',
+        t2DepthLabel: 'Độ hạ vật (kéo để nhúng xuống):',
+        t2VLabel: 'Thể tích vật nặng (V):',
+        t2MatLabel: 'Chất liệu vật nặng:',
+        t2LiqLabel: 'Chất lỏng trong bình tràn:',
+        liqOilSpec: 'Dầu ăn (d = 8 000 N/m³)',
+        liqWaterSpec: 'Nước (d = 10 000 N/m³)',
+        liqSaltSpec: 'Nước muối (d = 12 000 N/m³)',
+
+        t2TableTitle: 'Bảng số liệu thực nghiệm',
+        t2PLabel: 'Trọng lượng ngoài KK (P)',
+        t2FLabel: 'Số chỉ lực kế (F)',
+        t2FALabel: 'Lực đẩy F<sub>A</sub> = P − F',
+        t2OverflowLabel: 'Trọng lượng nước tràn (P<sub>tràn</sub>)',
+
+        t2AirStatus: 'Vật đang treo ngoài không khí (V<sub>chìm</sub> = 0). Số chỉ lực kế đúng bằng trọng lượng P.',
+        t2PartialStatus: (pct) => `Vật đang ngập <strong>${pct}%</strong> thể tích. V<sub>chìm</sub> tăng làm nước tràn ra cốc và F<sub>A</sub> tăng tương ứng (vòi tự ngừng chảy sau 2 giây đứng yên).`,
+        t2FullStatus: (faStr) => `Vật <strong>ĐÃ NGẬP HOÀN TOÀN (100%)</strong>. Khi hạ sâu thêm, V<sub>chìm</sub> không đổi nên <strong>không có nước tràn thêm</strong> và <strong>F<sub>A</sub> = ${faStr} N KHÔNG ĐỔI</strong>!`,
+
+        subSolidBtn: 'Phần A: Áp suất chất rắn (p = F/S)',
+        subLiquidBtn: 'Phần B: Áp suất chất lỏng (Màng cao su & Áp kế)',
+
+        poeBox3aTitle: 'Tình huống POE: Giữ nguyên 1 viên gạch, làm sao để gạch lún sâu gấp 4 lần?',
+        poeBox3aDesc: 'Thử chuyển tư thế đặt viên gạch (20 cm × 10 cm × 5 cm) từ <strong>Đặt nằm ngang</strong> sang <strong>Đặt đứng</strong>. Áp lực F không đổi, nhưng diện tích bị ép S giảm 4 lần nên áp suất p tăng 4 lần!',
+        t3aCtrlTitle: 'Điều chỉnh viên gạch trên khối xốp',
+        t3aOriLabel: 'Tư thế đặt gạch (kích thước 20 × 10 × 5 cm):',
+        oriFlat: 'Nằm ngang (200 cm²)',
+        oriSide: 'Nằm nghiêng (100 cm²)',
+        oriStand: 'Đặt đứng (50 cm²)',
+        t3aCountLabel: 'Số viên gạch chồng lên nhau (mỗi viên 2 kg):',
+        brickCountBadge: (c) => `${c} viên`,
+
+        t3aResultTitle: 'Kết quả tính áp suất chất rắn',
+        t3ForceLabel: 'Áp lực tác dụng (F = P)',
+        t3AreaLabel: 'Diện tích bị ép (S)',
+        t3PressureLabel: 'Áp suất tác dụng lên khối xốp (p = F / S)',
+        t3SolidStatus: 'Độ lún của khối xốp tỉ lệ thuận với áp suất p (tỉ lệ thuận với áp lực F và tỉ lệ nghịch với diện tích bị ép S).',
+
+        poePrompt3b: '1. Trong 3 màng cao su mỏng A, B, C bịt ở thành bình, màng nào phồng căng nhất?<br>2. Giữ nguyên độ sâu h của đầu dò áp suất nhưng xoay màng theo 3 phương (xuống – ngang – lên), số chỉ áp kế có thay đổi không?',
+        poeBox3bTitle: 'Tình huống POE kiểm chứng áp suất chất lỏng',
+        poeBox3bDesc: 'Quan sát <strong>độ phồng của 3 màng cao su A, B, C</strong> trên thành bình (càng sâu, áp suất càng lớn nên màng càng phồng căng). Tiếp đó, thử kéo <strong>đầu dò áp suất</strong> và bấm <strong>xoay 3 hướng</strong> tại cùng một độ sâu h.',
+        t3bCtrlTitle: 'Điều chỉnh cột chất lỏng & Đầu dò áp suất',
+        t3bHLabel: 'Chiều cao mực chất lỏng (H):',
+        t3bProbeHLabel: 'Độ sâu đầu dò tính từ mặt thoáng (h):',
+        t3bDirLabel: 'Phương của màng cảm biến đầu dò:',
+        dirDown: 'Hướng xuống',
+        dirSide: 'Nằm ngang',
+        dirUp: 'Hướng lên',
+        t3bLiqLabel: 'Loại chất lỏng:',
+
+        t3bMeasureTitle: 'Số đo áp suất chất lỏng (p = d · h)',
+        t3pALabel: 'Màng A (cách đáy 70 cm)',
+        t3pBLabel: 'Màng B (cách đáy 45 cm)',
+        t3pCLabel: 'Màng C (cách đáy 20 cm)',
+        t3pProbeLabel: 'Áp kế đầu dò tại độ sâu h',
+        dirDownText: 'hướng xuống',
+        dirSideText: 'nằm ngang',
+        dirUpText: 'hướng lên',
+        t3LiquidStatus: (probeH, dirLabel, pStr) => `Đầu dò đang ở độ sâu <strong>h = ${probeH} cm</strong> (màng ${dirLabel}): <strong>p = ${pStr} Pa</strong>. Tại cùng một độ sâu h, dù xoay đầu dò theo phương nào thì áp suất chất lỏng vẫn <strong>như nhau</strong>; càng xuống sâu (h tăng) màng cao su càng phồng căng hơn.`,
+
+        eyeShowAll: 'Hiện số liệu',
+        eyeHideAll: 'Ẩn số liệu',
+        eyeMasterTitle: 'Ẩn hoặc hiện tất cả số liệu để học sinh tính trước',
+        hiddenStatusNotice: 'Kết luận đang ẩn — bấm biểu tượng con mắt để hiển thị sau khi học sinh giải thích.',
+        eyeTooltips: {
+          t1Mass: 'Ẩn/hiện khối lượng m',
+          t1P: 'Ẩn/hiện trọng lượng P',
+          t1Vsub: 'Ẩn/hiện thể tích phần chìm',
+          t1FA: 'Ẩn/hiện lực đẩy F_A',
+          t1Status: 'Ẩn/hiện kết luận',
+          t2P: 'Ẩn/hiện trọng lượng P',
+          t2F: 'Ẩn/hiện số chỉ lực kế F',
+          t2FA: 'Ẩn/hiện lực đẩy F_A',
+          t2Overflow: 'Ẩn/hiện trọng lượng nước tràn',
+          t2Status: 'Ẩn/hiện kết luận',
+          t3Force: 'Ẩn/hiện áp lực F',
+          t3Area: 'Ẩn/hiện diện tích S',
+          t3Pressure: 'Ẩn/hiện áp suất p',
+          t3SolidStatus: 'Ẩn/hiện kết luận',
+          t3pA: 'Ẩn/hiện áp suất tại A',
+          t3pB: 'Ẩn/hiện áp suất tại B',
+          t3pC: 'Ẩn/hiện áp suất tại C',
+          t3pProbe: 'Ẩn/hiện áp suất tại đầu dò',
+          t3LiquidStatus: 'Ẩn/hiện kết luận'
+        },
+
+        // Canvas strings
+        liqNameOil: 'Dầu ăn',
+        liqNameWater: 'Nước',
+        liqNameSalt: 'Nước muối',
+        liqNameGlycerin: 'Glycerin',
+        c1InitLevel: 'Mực ban đầu',
+        c1RiseHidden: 'Dâng +? L',
+        c1RiseVal: (v) => `Dâng +${v} L`,
+        c1LiquidHeader: (name, Dl) => `Chất lỏng: ${name} (D = ${Dl} kg/m³)`,
+
+        c2ScaleHidden: 'Lực kế: ?',
+        c2ScaleVal: (f) => `Lực kế: ${f} N`,
+        c2Object: 'Vật',
+        c2Pouring: 'Nước đang tràn...',
+        c2Stopped: 'Vòi đã ngừng chảy',
+        c2SubOverflow: 'tràn',
+        c2OverflowCan: 'Bình tràn',
+        c2CatchCup: 'Cốc hứng nước tràn',
+
+        c3aFoamLabel: 'Khối xốp mềm (quan sát độ lún)',
+        c3aBrickLabel: 'Gạch 2kg',
+        c3aDepthLabel: (d) => `Độ lún ~ ${d} cm`,
+
+        c3bManometer: 'ÁP KẾ (Pa)',
+        c3bLiquidHeader: (name, dStr) => `Chất lỏng: ${name} (d = ${dStr} N/m³)`,
+        c3bMembranesLabel: 'Màng cao su đàn hồi (A, B, C)'
+      },
+
+      en: {
+        pageTitle: 'Interactive Virtual Lab Grade 8 Natural Science - Density & Pressure',
+        headerTitle: 'INTERACTIVE VIRTUAL LAB – GRADE 8 NATURAL SCIENCE',
+        headerSubtitle: 'Topics: Density – Archimedes’ Principle – Pressure | POE Teaching Strategy (Predict – Observe – Explain)',
+        tab1Btn: '1. Density & Sinking – Floating',
+        tab2Btn: '2. Archimedes’ Force & Depth',
+        tab3Btn: '3. Solid & Liquid Pressure',
+
+        poeStep1Title: 'STEP 1 – PREDICT (P)',
+        poePrompt1: 'Observe the object and liquid parameters on the right and discuss in groups to predict: Will the object SINK, SUSPEND, or FLOAT? Compare the magnitudes of weight P and buoyant force F<sub>A</sub>.',
+        poeReveal1: 'Drop Object & Verify Now (O - Observe)',
+        poeRevealOpen: 'Open Verification Simulation (O - Observe)',
+
+        poeBox1Title: 'POE Verification Scenario: "Do heavier objects always sink?"',
+        poeBox1Desc: 'Try placing a <strong>3.5 kg wooden block</strong> (volume 5 L) and compare it with a <strong>1.56 kg iron block</strong> (volume 0.2 L) in water. The wooden block is more than twice as heavy as the iron one—which one floats?',
+        presetWood: 'Preset: Heavy Wood 3.5 kg',
+        presetIron: 'Preset: Light Iron 1.56 kg',
+        enablePoeHide: 'Hide Results (Enable POE)',
+        enablePoeShort: 'Enable POE',
+
+        t1SetupTitle: 'Experiment Setup',
+        t1MatLabel: 'Object material:',
+        matOak: 'Oak wood (D = 700 kg/m³)',
+        matIce: 'Ice (D = 920 kg/m³)',
+        matWaterRef: 'Water-density reference (D = 1000 kg/m³)',
+        matPvc: 'PVC plastic (D = 1380 kg/m³)',
+        matAl: 'Aluminum (D = 2700 kg/m³)',
+        matIron: 'Iron (D = 7800 kg/m³)',
+        matCopper: 'Copper (D = 8900 kg/m³)',
+        matCustom: 'Custom density D',
+        t1DLabel: 'Object density (D<sub>obj</sub>):',
+        t1VLabel: 'Object volume (V):',
+        t1LiqLabel: 'Liquid in tank:',
+        liqOil: 'Cooking oil (D = 800 kg/m³)',
+        liqPureWater: 'Pure water (D = 1000 kg/m³)',
+        liqSatSalt: 'Saturated saltwater (D = 1200 kg/m³)',
+        liqGlycerin: 'Glycerin (D = 1260 kg/m³)',
+        t1ShowVecLabel: 'Show Weight (P) and Buoyant Force (F<sub>A</sub>) vectors',
+
+        t1MeasureTitle: 'Direct Measurements (g = 10 m/s²)',
+        t1MassLabel: 'Object mass (m = D·V)',
+        t1PLabel: 'Weight (P = 10·m)',
+        t1VsubLabel: 'Submerged volume (V<sub>sub</sub>)',
+        t1FALabel: 'Archimedes’ force (F<sub>A</sub>)',
+        unitLiter: 'L',
+        unitDm3Liter: (v) => `${v.toFixed(1)} dm³ (L)`,
+
+        t1FloatStatus: (D, Dl, pct) => `State: <strong>Object FLOATS</strong> (D<sub>obj</sub> = ${D} kg/m³ is less than D<sub>liq</sub> = ${Dl} kg/m³). Submerged fraction: ${pct}%. At floating equilibrium: <strong>F<sub>A</sub> = P</strong>.`,
+        t1SuspendStatus: (D) => `State: <strong>Object SUSPENDS</strong> in the liquid (D<sub>obj</sub> = D<sub>liq</sub> = ${D} kg/m³). Buoyant force <strong>F<sub>A</sub> = P</strong>.`,
+        t1SinkStatus: (D, Dl) => `State: <strong>Object SINKS</strong> to the bottom (D<sub>obj</sub> = ${D} kg/m³ is greater than D<sub>liq</sub> = ${Dl} kg/m³). Weight <strong>P is greater than F<sub>A</sub></strong>.`,
+
+        poePrompt2: 'Once the object is FULLY SUBMERGED in water, if you lower it even deeper (increasing depth h), will the spring scale reading and buoyant force F<sub>A</sub> increase, decrease, or stay the same?',
+        poeBox2Title: 'POE Verification Scenario: "Does F<sub>A</sub> increase with greater depth?"',
+        poeBox2Desc: 'Drag the <strong>Lowering depth</strong> slider from 0% to 100%. Watch the overflow spout: as the object submerges, liquid overflows and stops 2 seconds after pausing; once fully submerged (from 52% to 95%), does any more liquid overflow?',
+        presetD0: '1. In air',
+        presetD36: '2. Half submerged',
+        presetD52: '3. Just submerged',
+        presetD95: '4. Near bottom',
+
+        t2CtrlTitle: 'Spring Scale & Overflow Can Controls',
+        t2DepthLabel: 'Lowering depth (drag to submerge):',
+        t2VLabel: 'Object volume (V):',
+        t2MatLabel: 'Object material:',
+        t2LiqLabel: 'Liquid in overflow can:',
+        liqOilSpec: 'Cooking oil (d = 8,000 N/m³)',
+        liqWaterSpec: 'Water (d = 10,000 N/m³)',
+        liqSaltSpec: 'Saltwater (d = 12,000 N/m³)',
+
+        t2TableTitle: 'Experimental Data Table',
+        t2PLabel: 'Weight in air (P)',
+        t2FLabel: 'Spring scale reading (F)',
+        t2FALabel: 'Buoyant force F<sub>A</sub> = P − F',
+        t2OverflowLabel: 'Displaced liquid weight (P<sub>disp</sub>)',
+
+        t2AirStatus: 'The object is suspended in air (V<sub>sub</sub> = 0). The spring scale reading equals its weight P.',
+        t2PartialStatus: (pct) => `The object is <strong>${pct}%</strong> submerged. Increasing V<sub>sub</sub> pushes liquid into the catch cup and increases F<sub>A</sub> accordingly (spout stops flowing 2 s after pausing).`,
+        t2FullStatus: (faStr) => `The object is <strong>FULLY SUBMERGED (100%)</strong>. When lowered deeper, V<sub>sub</sub> stays constant, so <strong>no more liquid overflows</strong> and <strong>F<sub>A</sub> = ${faStr} N REMAINS UNCHANGED</strong>!`,
+
+        subSolidBtn: 'Part A: Solid Pressure (p = F/S)',
+        subLiquidBtn: 'Part B: Liquid Pressure (Rubber Membranes & Manometer)',
+
+        poeBox3aTitle: 'POE Scenario: Keeping 1 brick unchanged, how can it sink 4 times deeper?',
+        poeBox3aDesc: 'Switch the brick’s orientation (20 cm × 10 cm × 5 cm) from <strong>Flat</strong> to <strong>Upright</strong>. The normal force F stays constant, while the contact area S decreases 4 times, increasing pressure p by 4 times!',
+        t3aCtrlTitle: 'Brick on Foam Block Controls',
+        t3aOriLabel: 'Brick orientation (20 × 10 × 5 cm):',
+        oriFlat: 'Flat (200 cm²)',
+        oriSide: 'On side (100 cm²)',
+        oriStand: 'Upright (50 cm²)',
+        t3aCountLabel: 'Number of stacked bricks (2 kg each):',
+        brickCountBadge: (c) => `${c} ${c === 1 ? 'brick' : 'bricks'}`,
+
+        t3aResultTitle: 'Solid Pressure Calculation Results',
+        t3ForceLabel: 'Normal force (F = P)',
+        t3AreaLabel: 'Contact area (S)',
+        t3PressureLabel: 'Pressure exerted on foam (p = F / S)',
+        t3SolidStatus: 'The foam indentation depth is directly proportional to pressure p (directly proportional to normal force F and inversely proportional to contact area S).',
+
+        poePrompt3b: '1. Among the 3 thin rubber membranes A, B, C on the tank wall, which one bulges out the most?<br>2. Keeping the probe at the same depth h while rotating its membrane in 3 directions (down – sideways – up), does the manometer reading change?',
+        poeBox3bTitle: 'POE Verification Scenario for Liquid Pressure',
+        poeBox3bDesc: 'Observe the <strong>bulge of the 3 rubber membranes A, B, C</strong> on the tank wall (greater depth means higher pressure and greater bulge). Next, drag the <strong>pressure probe</strong> and click to <strong>rotate in 3 directions</strong> at the same depth h.',
+        t3bCtrlTitle: 'Liquid Column & Pressure Probe Controls',
+        t3bHLabel: 'Liquid column height (H):',
+        t3bProbeHLabel: 'Probe depth from free surface (h):',
+        t3bDirLabel: 'Sensor membrane orientation:',
+        dirDown: 'Facing down',
+        dirSide: 'Sideways',
+        dirUp: 'Facing up',
+        t3bLiqLabel: 'Liquid type:',
+
+        t3bMeasureTitle: 'Liquid Pressure Readings (p = d · h)',
+        t3pALabel: 'Membrane A (70 cm from bottom)',
+        t3pBLabel: 'Membrane B (45 cm from bottom)',
+        t3pCLabel: 'Membrane C (20 cm from bottom)',
+        t3pProbeLabel: 'Probe manometer at depth h',
+        dirDownText: 'facing down',
+        dirSideText: 'sideways',
+        dirUpText: 'facing up',
+        t3LiquidStatus: (probeH, dirLabel, pStr) => `Probe is at depth <strong>h = ${probeH} cm</strong> (${dirLabel}): <strong>p = ${pStr} Pa</strong>. At the same depth h, liquid pressure remains <strong>identical</strong> regardless of membrane orientation; at greater depths (larger h), the rubber membrane bulges more strongly.`,
+
+        eyeShowAll: 'Show values',
+        eyeHideAll: 'Hide values',
+        eyeMasterTitle: 'Hide or show all values so students can calculate first',
+        hiddenStatusNotice: 'Conclusion hidden — click the eye icon to reveal after students explain.',
+        eyeTooltips: {
+          t1Mass: 'Show/hide mass m',
+          t1P: 'Show/hide weight P',
+          t1Vsub: 'Show/hide submerged volume',
+          t1FA: 'Show/hide buoyant force F_A',
+          t1Status: 'Show/hide conclusion',
+          t2P: 'Show/hide weight P',
+          t2F: 'Show/hide spring scale reading F',
+          t2FA: 'Show/hide buoyant force F_A',
+          t2Overflow: 'Show/hide displaced liquid weight',
+          t2Status: 'Show/hide conclusion',
+          t3Force: 'Show/hide normal force F',
+          t3Area: 'Show/hide contact area S',
+          t3Pressure: 'Show/hide pressure p',
+          t3SolidStatus: 'Show/hide conclusion',
+          t3pA: 'Show/hide pressure at A',
+          t3pB: 'Show/hide pressure at B',
+          t3pC: 'Show/hide pressure at C',
+          t3pProbe: 'Show/hide probe pressure',
+          t3LiquidStatus: 'Show/hide conclusion'
+        },
+
+        // Canvas strings
+        liqNameOil: 'Cooking oil',
+        liqNameWater: 'Water',
+        liqNameSalt: 'Saltwater',
+        liqNameGlycerin: 'Glycerin',
+        c1InitLevel: 'Initial level',
+        c1RiseHidden: 'Rise +? L',
+        c1RiseVal: (v) => `Rise +${v} L`,
+        c1LiquidHeader: (name, Dl) => `Liquid: ${name} (D = ${Dl} kg/m³)`,
+
+        c2ScaleHidden: 'Scale: ?',
+        c2ScaleVal: (f) => `Scale: ${f} N`,
+        c2Object: 'Object',
+        c2Pouring: 'Overflowing...',
+        c2Stopped: 'Spout stopped',
+        c2SubOverflow: 'disp',
+        c2OverflowCan: 'Overflow can',
+        c2CatchCup: 'Catch cup',
+
+        c3aFoamLabel: 'Soft foam block (observe indentation)',
+        c3aBrickLabel: 'Brick 2 kg',
+        c3aDepthLabel: (d) => `Depth ~ ${d} cm`,
+
+        c3bManometer: 'MANOMETER (Pa)',
+        c3bLiquidHeader: (name, dStr) => `Liquid: ${name} (d = ${dStr} N/m³)`,
+        c3bMembranesLabel: 'Elastic rubber membranes (A, B, C)'
+      }
+    };
+
+    function t() {
+      return I18N[currentLang];
+    }
+
+    function formatNum(num) {
+      return num.toLocaleString(currentLang === 'vi' ? 'vi-VN' : 'en-US');
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.title = t().pageTitle;
+
+      document.getElementById('langBtnVi').classList.toggle('active', lang === 'vi');
+      document.getElementById('langBtnEn').classList.toggle('active', lang === 'en');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t()[key] !== undefined) {
+          el.textContent = t()[key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.getAttribute('data-i18n-html');
+        if (t()[key] !== undefined) {
+          el.innerHTML = t()[key];
+        }
+      });
+
+      refreshEyeButtons();
+      rerenderAllData();
+    }
+
+    // ============== EYE VISIBILITY TOGGLE SYSTEM ==============
+    const ICON_EYE_OPEN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const ICON_EYE_OFF = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+
+    const FIELD_GROUPS = {
+      tab1: ['t1Mass', 't1P', 't1Vsub', 't1FA', 't1Status'],
+      tab2: ['t2P', 't2F', 't2FA', 't2Overflow', 't2Status'],
+      tab3a: ['t3Force', 't3Area', 't3Pressure', 't3SolidStatus'],
+      tab3b: ['t3pA', 't3pB', 't3pC', 't3pProbe', 't3LiquidStatus']
+    };
+
+    const hiddenFields = {};
+    Object.values(FIELD_GROUPS).flat().forEach(id => { hiddenFields[id] = false; });
+
+    function refreshEyeButtons() {
+      document.querySelectorAll('.eye-btn[data-eye]').forEach(btn => {
+        const id = btn.getAttribute('data-eye');
+        const isHidden = !!hiddenFields[id];
+        btn.innerHTML = isHidden ? ICON_EYE_OFF : ICON_EYE_OPEN;
+        btn.classList.toggle('is-hidden', isHidden);
+        if (t().eyeTooltips[id]) {
+          btn.title = t().eyeTooltips[id];
+        }
+      });
+
+      Object.keys(FIELD_GROUPS).forEach(group => {
+        const masterBtn = document.getElementById('masterBtn_' + group);
+        if (!masterBtn) return;
+        const fields = FIELD_GROUPS[group];
+        const allHidden = fields.every(id => hiddenFields[id]);
+        masterBtn.innerHTML = (allHidden ? ICON_EYE_OFF : ICON_EYE_OPEN) +
+          '<span>' + (allHidden ? t().eyeShowAll : t().eyeHideAll) + '</span>';
+        masterBtn.title = t().eyeMasterTitle;
+        masterBtn.classList.toggle('is-hidden-state', allHidden);
+      });
+    }
+
+    function toggleField(id) {
+      hiddenFields[id] = !hiddenFields[id];
+      refreshEyeButtons();
+      rerenderAllData();
+    }
+
+    function toggleGroup(group) {
+      const fields = FIELD_GROUPS[group];
+      const anyVisible = fields.some(id => !hiddenFields[id]);
+      fields.forEach(id => { hiddenFields[id] = anyVisible; });
+      refreshEyeButtons();
+      rerenderAllData();
+    }
+
+    function setMetricValue(id, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (hiddenFields[id]) {
+        el.textContent = '???';
+        el.classList.add('is-masked');
+      } else {
+        el.textContent = text;
+        el.classList.remove('is-masked');
+      }
+    }
+
+    function setStatusContent(id, wrapId, statusClass, html) {
+      const el = document.getElementById(id);
+      const wrap = document.getElementById(wrapId);
+      if (wrap) wrap.className = 'status-wrap ' + statusClass;
+      if (!el) return;
+      if (hiddenFields[id]) {
+        el.innerHTML = `<span style="opacity:0.75; font-style:italic;">${t().hiddenStatusNotice}</span>`;
+      } else {
+        el.innerHTML = html;
+      }
+    }
+
+    function rerenderAllData() {
+      updateTab1();
+      updateTab2(true);
+      updateTab3Solid();
+      updateTab3Liquid();
+    }
+
+    // ============== HELPER: DRAW SUBSCRIPT TEXT ON CANVAS ==============
+    function drawSubText(ctx, main, sub, suffix, x, y, color, fontSize = 13) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.font = `bold ${fontSize}px Arial`;
+      ctx.fillText(main, x, y);
+      const wMain = ctx.measureText(main).width;
+
+      ctx.font = `bold ${Math.round(fontSize * 0.72)}px Arial`;
+      ctx.fillText(sub, x + wMain, y + 3);
+      const wSub = ctx.measureText(sub).width;
+
+      ctx.font = `bold ${fontSize}px Arial`;
+      ctx.fillText(suffix, x + wMain + wSub, y);
+      ctx.restore();
+    }
+
+    function measureSubText(ctx, main, sub, suffix, fontSize = 13) {
+      ctx.save();
+      ctx.font = `bold ${fontSize}px Arial`;
+      const w1 = ctx.measureText(main).width;
+      const w3 = ctx.measureText(suffix).width;
+      ctx.font = `bold ${Math.round(fontSize * 0.72)}px Arial`;
+      const w2 = ctx.measureText(sub).width;
+      ctx.restore();
+      return w1 + w2 + w3;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // ============== TAB SWITCHING ==============
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      if (tabId === 'tab1') updateTab1();
+      if (tabId === 'tab2') updateTab2(true);
+      if (tabId === 'tab3') { updateTab3Solid(); updateTab3Liquid(); }
+    }
+
+    // ============== SHARED COLORS ==============
+    function getLiquidColor(D) {
+      if (D <= 850) return { fill: 'rgba(250, 204, 21, 0.42)', stroke: '#ca8a04', name: t().liqNameOil };
+      if (D <= 1050) return { fill: 'rgba(56, 189, 248, 0.38)', stroke: '#0284c7', name: t().liqNameWater };
+      if (D <= 1220) return { fill: 'rgba(20, 184, 166, 0.42)', stroke: '#0f766e', name: t().liqNameSalt };
+      return { fill: 'rgba(168, 85, 247, 0.34)', stroke: '#7e22ce', name: t().liqNameGlycerin };
+    }
+
+    function getBlockColor(D) {
+      if (D <= 800) return { fill: '#d49a5a', stroke: '#78350f', text: '#1e293b' };
+      if (D <= 980) return { fill: '#bae6fd', stroke: '#0284c7', text: '#0c4a6e' };
+      if (D <= 1100) return { fill: '#38bdf8', stroke: '#0369a1', text: '#ffffff' };
+      if (D <= 1800) return { fill: '#fb923c', stroke: '#c2410c', text: '#1e293b' };
+      if (D <= 4000) return { fill: '#cbd5e1', stroke: '#475569', text: '#0f172a' };
+      return { fill: '#475569', stroke: '#0f172a', text: '#ffffff' };
+    }
+
+    // ============== TAB 1: DENSITY & BUOYANCY ==============
+    const c1 = document.getElementById('canvas1');
+    const ctx1 = c1.getContext('2d');
+    let t1State = { currentY: 55, targetY: 145, velY: 0 };
+
+    function onMaterialChange1() {
+      const sel = document.getElementById('t1Material').value;
+      if (sel !== 'custom') {
+        document.getElementById('t1D').value = sel;
+      }
+      t1State.currentY = 45;
+      t1State.velY = 0;
+      updateTab1();
+    }
+
+    function onCustomD1() {
+      document.getElementById('t1Material').value = 'custom';
+      updateTab1();
+    }
+
+    function loadPreset1(type) {
+      if (type === 'heavyWood') {
+        document.getElementById('t1Material').value = '700';
+        document.getElementById('t1D').value = 700;
+        document.getElementById('t1V').value = 5.0;
+        document.getElementById('t1Liquid').value = '1000';
+      } else {
+        document.getElementById('t1Material').value = '7800';
+        document.getElementById('t1D').value = 7800;
+        document.getElementById('t1V').value = 0.2;
+        document.getElementById('t1Liquid').value = '1000';
+      }
+      t1State.currentY = 45;
+      t1State.velY = 0;
+      updateTab1();
+    }
+
+    function enablePOE1() {
+      document.getElementById('poeOverlay1').classList.add('show');
+    }
+
+    function revealPOE1() {
+      document.getElementById('poeOverlay1').classList.remove('show');
+      t1State.currentY = 45;
+      t1State.velY = 0;
+    }
+
+    function updateTab1() {
+      const D = parseFloat(document.getElementById('t1D').value);
+      const V = parseFloat(document.getElementById('t1V').value);
+      const Dl = parseFloat(document.getElementById('t1Liquid').value);
+
+      document.getElementById('t1DVal').textContent = D + ' kg/m³';
+      document.getElementById('t1VVal').textContent = t().unitDm3Liter(V);
+
+      const mass = (D * V) / 1000;
+      const P = mass * 10;
+      let fracSub = 1;
+      let stateHTML = '';
+      let statusClass = '';
+
+      if (D < Dl) {
+        fracSub = D / Dl;
+        stateHTML = t().t1FloatStatus(D, Dl, (fracSub * 100).toFixed(0));
+        statusClass = 'status-success';
+      } else if (D === Dl) {
+        fracSub = 1;
+        stateHTML = t().t1SuspendStatus(D);
+        statusClass = 'status-info';
+      } else {
+        fracSub = 1;
+        stateHTML = t().t1SinkStatus(D, Dl);
+        statusClass = 'status-warn';
+      }
+
+      const Vsub = V * fracSub;
+      const FA = (Dl * Vsub / 1000) * 10;
+
+      setMetricValue('t1Mass', mass.toFixed(2) + ' kg');
+      setMetricValue('t1P', P.toFixed(1) + ' N');
+      setMetricValue('t1Vsub', Vsub.toFixed(2) + ' ' + t().unitLiter);
+      setMetricValue('t1FA', FA.toFixed(1) + ' N');
+      setStatusContent('t1Status', 't1StatusWrap', statusClass, stateHTML);
+    }
+
+    function drawContrastArrow(ctx, x, y1, y2, color, mainLabel, subLabel, valueSuffix, side, canvasH) {
+      const dir = y2 > y1 ? 1 : -1;
+
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.fillStyle = '#ffffff';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, y1);
+      ctx.lineTo(x, y2 - dir * 4);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x, y2 + dir * 2);
+      ctx.lineTo(x - 10, y2 - dir * 13);
+      ctx.lineTo(x + 10, y2 - dir * 13);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x, y1);
+      ctx.lineTo(x, y2 - dir * 4);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x, y2);
+      ctx.lineTo(x - 7, y2 - dir * 11);
+      ctx.lineTo(x + 7, y2 - dir * 11);
+      ctx.closePath();
+      ctx.fill();
+
+      const textW = measureSubText(ctx, mainLabel, subLabel, valueSuffix, 13);
+      const padX = 8, boxH = 24;
+      const boxW = textW + padX * 2;
+      const rawBoxY = y2 - dir * 14 - boxH / 2;
+      const boxY = Math.max(38, Math.min(canvasH - boxH - 8, rawBoxY));
+      const boxX = side === 'left' ? (x - 14 - boxW) : (x + 14);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.8;
+      drawRoundRect(ctx, boxX, boxY, boxW, boxH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      drawSubText(ctx, mainLabel, subLabel, valueSuffix, boxX + padX, boxY + 16, color, 13);
+      ctx.restore();
+    }
+
+    function animateTab1() {
+      const D = parseFloat(document.getElementById('t1D').value);
+      const V = parseFloat(document.getElementById('t1V').value);
+      const Dl = parseFloat(document.getElementById('t1Liquid').value);
+      const showVec = document.getElementById('t1ShowVectors').checked;
+
+      const tankX = 110, tankY = 82, tankW = 400, tankH = 272;
+      const baseWaterY = 172;
+      const side = Math.round(44 + Math.cbrt(V) * 34);
+      const floorY = tankY + tankH - side - 2;
+      const ceilY = 42;
+
+      let fracSub = D < Dl ? D / Dl : 1;
+      const Vsub = V * fracSub;
+      const waterRise = Vsub * 6.0;
+      const waterY = baseWaterY - waterRise;
+
+      if (D < Dl) {
+        t1State.targetY = waterY - side * (1 - fracSub);
+      } else if (D === Dl) {
+        t1State.targetY = waterY + (tankY + tankH - waterY - side) * 0.45;
+      } else {
+        t1State.targetY = floorY;
+      }
+
+      t1State.targetY = Math.max(ceilY, Math.min(floorY, t1State.targetY));
+
+      const force = (t1State.targetY - t1State.currentY) * 0.14;
+      t1State.velY = (t1State.velY + force) * 0.78;
+      t1State.currentY += t1State.velY;
+
+      if (t1State.currentY > floorY) {
+        t1State.currentY = floorY;
+        if (t1State.velY > 0) t1State.velY = 0;
+      }
+      if (t1State.currentY < ceilY) {
+        t1State.currentY = ceilY;
+        if (t1State.velY < 0) t1State.velY = 0;
+      }
+
+      ctx1.clearRect(0, 0, c1.width, c1.height);
+
+      ctx1.fillStyle = '#ffffff';
+      ctx1.fillRect(tankX, tankY, tankW, tankH);
+
+      const liq = getLiquidColor(Dl);
+      ctx1.fillStyle = liq.fill;
+      ctx1.fillRect(tankX + 2, waterY, tankW - 4, tankY + tankH - waterY - 2);
+
+      ctx1.save();
+      ctx1.setLineDash([6, 4]);
+      ctx1.strokeStyle = '#64748b';
+      ctx1.beginPath();
+      ctx1.moveTo(tankX, baseWaterY);
+      ctx1.lineTo(tankX + tankW, baseWaterY);
+      ctx1.stroke();
+      ctx1.fillStyle = '#475569';
+      ctx1.font = '12px Arial';
+      ctx1.fillText(t().c1InitLevel, tankX - 86, baseWaterY + 4);
+      ctx1.restore();
+
+      ctx1.strokeStyle = liq.stroke;
+      ctx1.lineWidth = 2;
+      ctx1.beginPath();
+      ctx1.moveTo(tankX, waterY);
+      ctx1.lineTo(tankX + tankW, waterY);
+      ctx1.stroke();
+      ctx1.fillStyle = liq.stroke;
+      ctx1.font = 'bold 12px Arial';
+      const riseText = hiddenFields.t1Vsub ? t().c1RiseHidden : t().c1RiseVal(Vsub.toFixed(2));
+      ctx1.fillText(riseText, tankX + tankW + 8, waterY + 4);
+
+      const bx = tankX + (tankW - side) / 2;
+      const by = t1State.currentY;
+      const blk = getBlockColor(D);
+
+      ctx1.fillStyle = blk.fill;
+      ctx1.strokeStyle = blk.stroke;
+      ctx1.lineWidth = 2.5;
+      ctx1.fillRect(bx, by, side, side);
+      ctx1.strokeRect(bx, by, side, side);
+
+      const mass = (D * V) / 1000;
+      const massText = hiddenFields.t1Mass ? 'm = ?' : `m = ${mass.toFixed(2)} kg`;
+      if (showVec) {
+        ctx1.save();
+        ctx1.font = 'bold 12px Arial';
+        const tw = ctx1.measureText(massText).width;
+        const boxW = tw + 14, boxH = 22;
+        const boxX = bx - 12 - boxW;
+        const boxY = by + 2;
+
+        ctx1.strokeStyle = '#334155';
+        ctx1.lineWidth = 1.6;
+        ctx1.beginPath();
+        ctx1.moveTo(boxX + boxW, boxY + boxH / 2);
+        ctx1.lineTo(bx, boxY + boxH / 2);
+        ctx1.stroke();
+
+        ctx1.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx1.strokeStyle = '#334155';
+        ctx1.lineWidth = 1.6;
+        drawRoundRect(ctx1, boxX, boxY, boxW, boxH, 6);
+        ctx1.fill();
+        ctx1.stroke();
+
+        ctx1.fillStyle = hiddenFields.t1Mass ? '#64748b' : '#0f172a';
+        ctx1.fillText(massText, boxX + 7, boxY + 15);
+        ctx1.restore();
+      } else {
+        ctx1.fillStyle = blk.text;
+        ctx1.font = 'bold 12px Arial';
+        ctx1.textAlign = 'center';
+        ctx1.fillText(hiddenFields.t1Mass ? 'm = ?' : `${mass.toFixed(2)} kg`, bx + side / 2, by + side / 2 + 4);
+        ctx1.textAlign = 'left';
+      }
+
+      ctx1.strokeStyle = '#1e293b';
+      ctx1.lineWidth = 3;
+      ctx1.beginPath();
+      ctx1.moveTo(tankX, tankY);
+      ctx1.lineTo(tankX, tankY + tankH);
+      ctx1.lineTo(tankX + tankW, tankY + tankH);
+      ctx1.lineTo(tankX + tankW, tankY);
+      ctx1.stroke();
+
+      ctx1.lineWidth = 1;
+      for (let i = 0; i <= 10; i++) {
+        const ty = tankY + tankH - i * 24;
+        ctx1.beginPath();
+        ctx1.moveTo(tankX, ty);
+        ctx1.lineTo(tankX + (i % 2 === 0 ? 12 : 7), ty);
+        ctx1.stroke();
+      }
+
+      if (showVec) {
+        const P = mass * 10;
+        const FA = (Dl * Vsub / 1000) * 10;
+        const maxF = Math.max(P, FA, 10);
+        const scaleLen = 76 / Math.sqrt(maxF);
+        const lenP = Math.max(26, Math.min(86, Math.sqrt(P) * scaleLen));
+        const lenFA = Math.max(26, Math.min(86, Math.sqrt(FA) * scaleLen));
+
+        const cx = bx + side / 2;
+        const cy = by + side / 2 + 2;
+
+        const y2P = Math.min(c1.height - 16, cy + lenP);
+        const y2FA = Math.max(46, cy - lenFA);
+
+        const pLabel = hiddenFields.t1P ? ' = ?' : ` = ${P.toFixed(1)} N`;
+        const faLabel = hiddenFields.t1FA ? ' = ?' : ` = ${FA.toFixed(1)} N`;
+
+        drawContrastArrow(ctx1, cx - 10, cy, y2P, '#dc2626', 'P', '', pLabel, 'left', c1.height);
+        drawContrastArrow(ctx1, cx + 10, cy, y2FA, '#0284c7', 'F', 'A', faLabel, 'right', c1.height);
+      }
+
+      ctx1.fillStyle = '#0f172a';
+      ctx1.font = 'bold 13px Arial';
+      ctx1.fillText(t().c1LiquidHeader(liq.name, Dl), tankX, 28);
+
+      requestAnimationFrame(animateTab1);
+    }
+
+    // ============== TAB 2: ARCHIMEDES & DEPTH ==============
+    const c2 = document.getElementById('canvas2');
+    const ctx2 = c2.getContext('2d');
+    let t2PrevVsub = 0;
+    let t2PourEndTime = 0;
+    let t2AnimOffset = 0;
+    let t2Data = {
+      blockTopY: 110, blockW: 48, blockH: 56, waterSurfaceY: 215,
+      frac: 0, P: 23.4, Fscale: 23.4, FA: 0, Dliq: 1000
+    };
+
+    function setDepth2(val) {
+      document.getElementById('t2Depth').value = val;
+      updateTab2();
+    }
+
+    function enablePOE2() {
+      document.getElementById('poeOverlay2').classList.add('show');
+    }
+
+    function revealPOE2() {
+      document.getElementById('poeOverlay2').classList.remove('show');
+    }
+
+    function updateTab2(skipPourTrigger = false) {
+      const depthPct = parseFloat(document.getElementById('t2Depth').value);
+      const Vcm3 = parseFloat(document.getElementById('t2V').value);
+      const Dmat = parseFloat(document.getElementById('t2Mat').value);
+      const Dliq = parseFloat(document.getElementById('t2Liq').value);
+
+      document.getElementById('t2DepthVal').textContent = depthPct + '%';
+      document.getElementById('t2VVal').textContent = Vcm3 + ' cm³';
+
+      const Vm3 = Vcm3 / 1e6;
+      const P = Dmat * Vm3 * 10;
+
+      const waterSurfaceY = 215;
+      const blockH = 56;
+      const blockW = 48;
+      const blockTopY = 110 + (depthPct / 100) * 215;
+      const blockBottomY = blockTopY + blockH;
+
+      const submergedPx = Math.max(0, Math.min(blockH, blockBottomY - waterSurfaceY));
+      const frac = submergedPx / blockH;
+      const Vsub = Vm3 * frac;
+      const FA = Dliq * Vsub * 10;
+      const Fscale = P - FA;
+
+      if (!skipPourTrigger) {
+        if (Vsub > t2PrevVsub + 1e-9) {
+          t2PourEndTime = performance.now() + 2000;
+        } else if (frac === 0) {
+          t2PourEndTime = 0;
+        }
+        t2PrevVsub = Vsub;
+      }
+
+      t2Data = { blockTopY, blockW, blockH, waterSurfaceY, frac, P, Fscale, FA, Dliq };
+
+      setMetricValue('t2P', P.toFixed(2) + ' N');
+      setMetricValue('t2F', Fscale.toFixed(2) + ' N');
+      setMetricValue('t2FA', FA.toFixed(2) + ' N');
+      setMetricValue('t2Overflow', FA.toFixed(2) + ' N');
+
+      let statusClass = 'status-info';
+      let statusHTML = '';
+      if (frac === 0) {
+        statusClass = 'status-info';
+        statusHTML = t().t2AirStatus;
+      } else if (frac < 1) {
+        statusClass = 'status-warn';
+        statusHTML = t().t2PartialStatus((frac * 100).toFixed(0));
+      } else {
+        statusClass = 'status-success';
+        statusHTML = t().t2FullStatus(FA.toFixed(2));
+      }
+      setStatusContent('t2Status', 't2StatusWrap', statusClass, statusHTML);
+    }
+
+    function animateTab2(now) {
+      const { blockTopY, blockW, blockH, waterSurfaceY, frac, P, Fscale, FA, Dliq } = t2Data;
+      const isPouring = frac > 0 && now < t2PourEndTime;
+      const remainingRatio = isPouring ? Math.min(1, (t2PourEndTime - now) / 400) : 0;
+
+      ctx2.clearRect(0, 0, c2.width, c2.height);
+
+      const cx = 205;
+      const beakerX = 115, beakerY = 185, beakerW = 180, beakerH = 215;
+
+      const barY = blockTopY - 96;
+      ctx2.fillStyle = '#475569';
+      ctx2.fillRect(55, 18, 12, 385);
+      ctx2.fillRect(40, 398, 100, 10);
+      ctx2.fillRect(55, barY, 160, 8);
+
+      const dynX = cx - 18, dynY = barY + 8, dynW = 36, dynH = 62;
+      ctx2.fillStyle = '#e2e8f0';
+      ctx2.strokeStyle = '#334155';
+      ctx2.lineWidth = 2;
+      ctx2.fillRect(dynX, dynY, dynW, dynH);
+      ctx2.strokeRect(dynX, dynY, dynW, dynH);
+
+      ctx2.strokeStyle = '#64748b';
+      ctx2.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        ctx2.beginPath();
+        ctx2.moveTo(dynX + 6, dynY + 10 + i * 9);
+        ctx2.lineTo(dynX + 16, dynY + 10 + i * 9);
+        ctx2.stroke();
+      }
+      const pointerY = dynY + 12 + Math.min(42, (Fscale / Math.max(P, 1)) * 42);
+      ctx2.fillStyle = '#dc2626';
+      ctx2.fillRect(dynX + 5, pointerY, dynW - 10, 4);
+
+      ctx2.fillStyle = '#1e3a8a';
+      ctx2.font = 'bold 13px Arial';
+      const dynLabel = hiddenFields.t2F ? t().c2ScaleHidden : t().c2ScaleVal(Fscale.toFixed(2));
+      ctx2.fillText(dynLabel, dynX + dynW + 10, dynY + 36);
+
+      ctx2.strokeStyle = '#0f172a';
+      ctx2.lineWidth = 2;
+      ctx2.beginPath();
+      ctx2.moveTo(cx, dynY + dynH);
+      ctx2.lineTo(cx, blockTopY);
+      ctx2.stroke();
+
+      const liq = getLiquidColor(Dliq);
+      ctx2.fillStyle = liq.fill;
+      ctx2.fillRect(beakerX + 2, waterSurfaceY, beakerW - 4, beakerY + beakerH - waterSurfaceY - 2);
+
+      ctx2.fillStyle = '#334155';
+      ctx2.strokeStyle = '#0f172a';
+      ctx2.lineWidth = 2;
+      ctx2.fillRect(cx - blockW / 2, blockTopY, blockW, blockH);
+      ctx2.strokeRect(cx - blockW / 2, blockTopY, blockW, blockH);
+      ctx2.fillStyle = '#fff';
+      ctx2.font = 'bold 11.5px Arial';
+      ctx2.textAlign = 'center';
+      ctx2.fillText(t().c2Object, cx, blockTopY + blockH / 2 + 4);
+      ctx2.textAlign = 'left';
+
+      ctx2.strokeStyle = '#1e293b';
+      ctx2.lineWidth = 3;
+      ctx2.beginPath();
+      ctx2.moveTo(beakerX, beakerY);
+      ctx2.lineTo(beakerX, beakerY + beakerH);
+      ctx2.lineTo(beakerX + beakerW, beakerY + beakerH);
+      ctx2.lineTo(beakerX + beakerW, waterSurfaceY + 8);
+      ctx2.lineTo(beakerX + beakerW + 48, waterSurfaceY + 26);
+      ctx2.stroke();
+
+      ctx2.beginPath();
+      ctx2.moveTo(beakerX + beakerW, beakerY);
+      ctx2.lineTo(beakerX + beakerW, waterSurfaceY - 6);
+      ctx2.lineTo(beakerX + beakerW + 44, waterSurfaceY + 14);
+      ctx2.stroke();
+
+      const cupX = 365, cupY = 278, cupW = 115, cupH = 92;
+      const overflowH = frac * 62;
+
+      if (frac > 0) {
+        ctx2.fillStyle = liq.fill;
+        ctx2.fillRect(cupX + 2, cupY + cupH - overflowH, cupW - 4, overflowH - 2);
+      }
+
+      if (isPouring) {
+        t2AnimOffset = (t2AnimOffset + 1.8) % 16;
+        ctx2.save();
+        ctx2.strokeStyle = liq.stroke;
+        ctx2.lineWidth = Math.max(1.5, 4.5 * remainingRatio);
+        ctx2.beginPath();
+        ctx2.moveTo(beakerX + beakerW + 45, waterSurfaceY + 22);
+        ctx2.quadraticCurveTo(cupX + 35, waterSurfaceY + 30, cupX + 46, cupY + cupH - overflowH);
+        ctx2.stroke();
+
+        ctx2.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx2.lineWidth = 1.8;
+        ctx2.setLineDash([5, 11]);
+        ctx2.lineDashOffset = -t2AnimOffset;
+        ctx2.beginPath();
+        ctx2.moveTo(beakerX + beakerW + 45, waterSurfaceY + 22);
+        ctx2.quadraticCurveTo(cupX + 35, waterSurfaceY + 30, cupX + 46, cupY + cupH - overflowH);
+        ctx2.stroke();
+        ctx2.restore();
+
+        ctx2.fillStyle = '#0284c7';
+        ctx2.font = 'italic 11px Arial';
+        ctx2.fillText(t().c2Pouring, beakerX + beakerW + 48, waterSurfaceY + 8);
+      } else if (frac > 0) {
+        ctx2.fillStyle = '#64748b';
+        ctx2.font = 'italic 11px Arial';
+        ctx2.fillText(t().c2Stopped, beakerX + beakerW + 48, waterSurfaceY + 8);
+      }
+
+      ctx2.strokeStyle = '#334155';
+      ctx2.lineWidth = 2.5;
+      ctx2.beginPath();
+      ctx2.moveTo(cupX, cupY);
+      ctx2.lineTo(cupX, cupY + cupH);
+      ctx2.lineTo(cupX + cupW, cupY + cupH);
+      ctx2.lineTo(cupX + cupW, cupY);
+      ctx2.stroke();
+
+      ctx2.fillStyle = '#1e293b';
+      ctx2.fillRect(cupX - 18, cupY + cupH + 2, cupW + 36, 34);
+      const scaleSuffix = hiddenFields.t2Overflow ? ' = ?' : ` = ${FA.toFixed(2)} N`;
+      const scaleTextW = measureSubText(ctx2, 'P', t().c2SubOverflow, scaleSuffix, 14);
+      drawSubText(ctx2, 'P', t().c2SubOverflow, scaleSuffix, cupX + cupW / 2 - scaleTextW / 2, cupY + cupH + 24, '#4ade80', 14);
+
+      if (frac >= 1) {
+        const depthFromSurface = Math.round((blockTopY - waterSurfaceY) / 3);
+        ctx2.save();
+        ctx2.strokeStyle = '#0f766e';
+        ctx2.setLineDash([4, 4]);
+        ctx2.beginPath();
+        ctx2.moveTo(cx + 38, waterSurfaceY);
+        ctx2.lineTo(cx + 38, blockTopY);
+        ctx2.stroke();
+        ctx2.restore();
+        ctx2.fillStyle = '#0f766e';
+        ctx2.font = 'bold 12px Arial';
+        ctx2.fillText(`h = ${depthFromSurface} cm`, cx + 44, (waterSurfaceY + blockTopY) / 2 + 4);
+      }
+
+      ctx2.fillStyle = '#475569';
+      ctx2.font = 'bold 12px Arial';
+      ctx2.textAlign = 'center';
+      ctx2.fillText(t().c2OverflowCan, beakerX + beakerW / 2, beakerY + beakerH + 18);
+      ctx2.fillText(t().c2CatchCup, cupX + cupW / 2, cupY - 8);
+      ctx2.textAlign = 'left';
+
+      requestAnimationFrame(animateTab2);
+    }
+
+    // ============== TAB 3A: SOLID PRESSURE ==============
+    const c3a = document.getElementById('canvas3a');
+    const ctx3a = c3a.getContext('2d');
+    let brickOri = 'flat';
+
+    function switchSubTab3(mode) {
+      document.getElementById('subSolid').style.display = mode === 'solid' ? 'grid' : 'none';
+      document.getElementById('subLiquid').style.display = mode === 'liquid' ? 'grid' : 'none';
+      document.getElementById('subSolidBtn').classList.toggle('active', mode === 'solid');
+      document.getElementById('subLiquidBtn').classList.toggle('active', mode === 'liquid');
+      if (mode === 'solid') updateTab3Solid();
+      else updateTab3Liquid();
+    }
+
+    function setOrientation(ori) {
+      brickOri = ori;
+      document.getElementById('oriFlat').classList.toggle('active', ori === 'flat');
+      document.getElementById('oriSide').classList.toggle('active', ori === 'side');
+      document.getElementById('oriStand').classList.toggle('active', ori === 'stand');
+      updateTab3Solid();
+    }
+
+    function updateTab3Solid() {
+      const count = parseInt(document.getElementById('t3Count').value, 10);
+      document.getElementById('t3CountVal').textContent = t().brickCountBadge(count);
+
+      const F = count * 20;
+      let S = 0.02;
+      let bw = 180, bh = 46;
+      if (brickOri === 'side') { S = 0.01; bw = 115; bh = 72; }
+      if (brickOri === 'stand') { S = 0.005; bw = 56; bh = 128; }
+
+      const p = F / S;
+      setMetricValue('t3Force', F + ' N');
+      setMetricValue('t3Area', S.toFixed(3) + ' m² (' + Math.round(S * 10000) + ' cm²)');
+      setMetricValue('t3Pressure', formatNum(p) + ' Pa (N/m²)');
+      setStatusContent(
+        't3SolidStatus',
+        't3SolidStatusWrap',
+        'status-info',
+        t().t3SolidStatus
+      );
+
+      drawTab3Solid(count, bw, bh, p);
+    }
+
+    function drawTab3Solid(count, bw, bh, p) {
+      ctx3a.clearRect(0, 0, c3a.width, c3a.height);
+
+      const foamX = 80, foamW = 460, foamBaseY = 275, foamH = 90;
+      const sink = Math.min(62, (p / 16000) * 62);
+      const cx = c3a.width / 2;
+      const leftX = cx - bw / 2;
+      const rightX = cx + bw / 2;
+
+      ctx3a.fillStyle = '#fde68a';
+      ctx3a.strokeStyle = '#d97706';
+      ctx3a.lineWidth = 2.5;
+      ctx3a.beginPath();
+      ctx3a.moveTo(foamX, foamBaseY);
+      ctx3a.lineTo(leftX - 24, foamBaseY);
+      ctx3a.quadraticCurveTo(leftX - 8, foamBaseY, leftX, foamBaseY + sink);
+      ctx3a.lineTo(rightX, foamBaseY + sink);
+      ctx3a.quadraticCurveTo(rightX + 8, foamBaseY, rightX + 24, foamBaseY);
+      ctx3a.lineTo(foamX + foamW, foamBaseY);
+      ctx3a.lineTo(foamX + foamW, foamBaseY + foamH);
+      ctx3a.lineTo(foamX, foamBaseY + foamH);
+      ctx3a.closePath();
+      ctx3a.fill();
+      ctx3a.stroke();
+
+      ctx3a.fillStyle = '#92400e';
+      ctx3a.font = 'bold 13px Arial';
+      ctx3a.fillText(t().c3aFoamLabel, foamX + 12, foamBaseY + foamH - 12);
+
+      ctx3a.save();
+      ctx3a.setLineDash([5, 4]);
+      ctx3a.strokeStyle = '#dc2626';
+      ctx3a.beginPath();
+      ctx3a.moveTo(foamX, foamBaseY);
+      ctx3a.lineTo(foamX + foamW, foamBaseY);
+      ctx3a.stroke();
+      ctx3a.restore();
+
+      const totalH = count * bh;
+      const scaleH = totalH > 235 ? 235 / totalH : 1;
+      const drawBh = bh * scaleH;
+
+      for (let i = 0; i < count; i++) {
+        const y = foamBaseY + sink - (i + 1) * drawBh;
+        ctx3a.fillStyle = '#c2410c';
+        ctx3a.strokeStyle = '#7c2d12';
+        ctx3a.lineWidth = 2;
+        ctx3a.fillRect(leftX, y, bw, drawBh);
+        ctx3a.strokeRect(leftX, y, bw, drawBh);
+
+        ctx3a.fillStyle = '#fff';
+        ctx3a.font = bw < 70 ? 'bold 10px Arial' : 'bold 12px Arial';
+        ctx3a.textAlign = 'center';
+        ctx3a.fillText(t().c3aBrickLabel, cx, y + drawBh / 2 + 4);
+        ctx3a.textAlign = 'left';
+      }
+
+      ctx3a.fillStyle = '#dc2626';
+      ctx3a.font = 'bold 13px Arial';
+      ctx3a.fillText(t().c3aDepthLabel((sink / 6.2).toFixed(1)), rightX + 34, foamBaseY + sink / 2 + 18);
+    }
+
+    // ============== TAB 3B: LIQUID PRESSURE (MEMBRANES + PROBE) ==============
+    const c3b = document.getElementById('canvas3b');
+    const ctx3b = c3b.getContext('2d');
+    let probeDir = 'down';
+
+    function enablePOE3b() {
+      document.getElementById('poeOverlay3b').classList.add('show');
+    }
+
+    function revealPOE3b() {
+      document.getElementById('poeOverlay3b').classList.remove('show');
+    }
+
+    function setProbeDir(dir) {
+      probeDir = dir;
+      document.getElementById('dirDown').classList.toggle('active', dir === 'down');
+      document.getElementById('dirSide').classList.toggle('active', dir === 'side');
+      document.getElementById('dirUp').classList.toggle('active', dir === 'up');
+      updateTab3Liquid();
+    }
+
+    function onLiquidHeightChange3b() {
+      const Hcm = parseFloat(document.getElementById('t3H').value);
+      const probeSlider = document.getElementById('t3ProbeH');
+      probeSlider.max = Hcm;
+      if (parseFloat(probeSlider.value) > Hcm) {
+        probeSlider.value = Hcm;
+      }
+      updateTab3Liquid();
+    }
+
+    function updateTab3Liquid() {
+      const Hcm = parseFloat(document.getElementById('t3H').value);
+      const probeH = Math.min(Hcm, parseFloat(document.getElementById('t3ProbeH').value));
+      const D = parseFloat(document.getElementById('t3LiqType').value);
+      const d = D * 10;
+
+      document.getElementById('t3HVal').textContent = Hcm + ' cm';
+      document.getElementById('t3ProbeHVal').textContent = probeH + ' cm';
+
+      const holes = [
+        { name: 'A', fromBottom: 70, el: 't3pA' },
+        { name: 'B', fromBottom: 45, el: 't3pB' },
+        { name: 'C', fromBottom: 20, el: 't3pC' }
+      ];
+
+      holes.forEach(hole => {
+        const h = Math.max(0, Hcm - hole.fromBottom) / 100;
+        const p = Math.round(d * h);
+        hole.p = p;
+        hole.hCm = Math.max(0, Hcm - hole.fromBottom);
+        setMetricValue(hole.el, formatNum(p) + ' Pa');
+      });
+
+      const pProbe = Math.round(d * (probeH / 100));
+      setMetricValue('t3pProbe', formatNum(pProbe) + ' Pa');
+
+      const dirLabel = probeDir === 'down' ? t().dirDownText : (probeDir === 'side' ? t().dirSideText : t().dirUpText);
+      setStatusContent(
+        't3LiquidStatus',
+        't3LiquidStatusWrap',
+        'status-success',
+        t().t3LiquidStatus(probeH, dirLabel, formatNum(pProbe))
+      );
+
+      drawTab3Liquid(Hcm, probeH, D, holes, pProbe);
+    }
+
+    function drawTab3Liquid(Hcm, probeH, D, holes, pProbe) {
+      ctx3b.clearRect(0, 0, c3b.width, c3b.height);
+
+      const tankX = 85, tankW = 210, bottomY = 360, maxPxH = 270;
+      const topY = bottomY - maxPxH;
+      const waterPxH = (Hcm / 100) * maxPxH;
+      const surfaceY = bottomY - waterPxH;
+
+      ctx3b.strokeStyle = '#475569';
+      ctx3b.lineWidth = 3;
+      ctx3b.beginPath();
+      ctx3b.moveTo(30, bottomY);
+      ctx3b.lineTo(590, bottomY);
+      ctx3b.stroke();
+
+      const liq = getLiquidColor(D);
+      ctx3b.fillStyle = liq.fill;
+      ctx3b.fillRect(tankX + 2, surfaceY, tankW - 4, waterPxH - 2);
+
+      ctx3b.strokeStyle = liq.stroke;
+      ctx3b.lineWidth = 2;
+      ctx3b.beginPath();
+      ctx3b.moveTo(tankX, surfaceY);
+      ctx3b.lineTo(tankX + tankW, surfaceY);
+      ctx3b.stroke();
+
+      ctx3b.strokeStyle = '#0f172a';
+      ctx3b.lineWidth = 3;
+      ctx3b.beginPath();
+      ctx3b.moveTo(tankX, topY - 14);
+      ctx3b.lineTo(tankX, bottomY);
+      ctx3b.lineTo(tankX + tankW, bottomY);
+      ctx3b.lineTo(tankX + tankW, topY - 14);
+      ctx3b.stroke();
+
+      ctx3b.fillStyle = '#475569';
+      ctx3b.font = '11px Arial';
+      for (let cm = 0; cm <= 100; cm += 20) {
+        const y = bottomY - (cm / 100) * maxPxH;
+        ctx3b.beginPath();
+        ctx3b.moveTo(tankX - 8, y);
+        ctx3b.lineTo(tankX, y);
+        ctx3b.stroke();
+        ctx3b.fillText(`${cm} cm`, tankX - 48, y + 4);
+      }
+
+      holes.forEach(hole => {
+        const hy = bottomY - (hole.fromBottom / 100) * maxPxH;
+        const pipeLen = 14;
+        const halfOpen = 11;
+
+        ctx3b.fillStyle = hole.p > 0 ? liq.fill : '#f8fafc';
+        ctx3b.fillRect(tankX + tankW - 2, hy - halfOpen, pipeLen + 2, halfOpen * 2);
+
+        ctx3b.strokeStyle = '#0f172a';
+        ctx3b.lineWidth = 2.5;
+        ctx3b.beginPath();
+        ctx3b.moveTo(tankX + tankW, hy - halfOpen);
+        ctx3b.lineTo(tankX + tankW + pipeLen, hy - halfOpen);
+        ctx3b.moveTo(tankX + tankW, hy + halfOpen);
+        ctx3b.lineTo(tankX + tankW + pipeLen, hy + halfOpen);
+        ctx3b.stroke();
+
+        const bulge = (hole.p / 12000) * 34;
+        const mx = tankX + tankW + pipeLen;
+
+        if (bulge > 0.5) {
+          ctx3b.fillStyle = liq.fill;
+          ctx3b.beginPath();
+          ctx3b.moveTo(mx, hy - halfOpen);
+          ctx3b.quadraticCurveTo(mx + bulge * 1.9, hy, mx, hy + halfOpen);
+          ctx3b.closePath();
+          ctx3b.fill();
+        }
+
+        ctx3b.strokeStyle = '#ea580c';
+        ctx3b.lineWidth = 3.5;
+        ctx3b.beginPath();
+        ctx3b.moveTo(mx, hy - halfOpen);
+        ctx3b.quadraticCurveTo(mx + bulge * 1.9, hy, mx, hy + halfOpen);
+        ctx3b.stroke();
+
+        ctx3b.fillStyle = '#0f172a';
+        ctx3b.font = 'bold 13px Arial';
+        ctx3b.fillText(hole.name, tankX + tankW - 20, hy + 5);
+
+        const tagX = mx + bulge + 10;
+        const pSuffix = hiddenFields[hole.el] ? ' = ?' : ` = ${formatNum(hole.p)} Pa`;
+        drawSubText(ctx3b, 'p', hole.name, pSuffix, tagX, hy + 4, '#0f172a', 12);
+      });
+
+      const probeX = tankX + 90;
+      const probeY = Math.min(bottomY - 18, surfaceY + (probeH / 100) * maxPxH);
+
+      if (probeH > 0) {
+        ctx3b.save();
+        ctx3b.strokeStyle = '#dc2626';
+        ctx3b.lineWidth = 1.6;
+        ctx3b.setLineDash([4, 4]);
+        ctx3b.beginPath();
+        ctx3b.moveTo(probeX - 36, surfaceY);
+        ctx3b.lineTo(probeX - 36, probeY);
+        ctx3b.stroke();
+        ctx3b.restore();
+
+        ctx3b.fillStyle = '#dc2626';
+        ctx3b.font = 'bold 12px Arial';
+        ctx3b.fillText(`h = ${probeH} cm`, probeX - 80, (surfaceY + probeY) / 2 + 4);
+      }
+
+      const gaugeCX = 515, gaugeCY = 148, gaugeR = 62;
+      ctx3b.strokeStyle = '#334155';
+      ctx3b.lineWidth = 3.5;
+      ctx3b.beginPath();
+      ctx3b.moveTo(probeX, probeY);
+      ctx3b.lineTo(probeX, 42);
+      ctx3b.lineTo(gaugeCX, 42);
+      ctx3b.lineTo(gaugeCX, gaugeCY - gaugeR);
+      ctx3b.stroke();
+
+      ctx3b.save();
+      ctx3b.translate(probeX, probeY);
+      if (probeDir === 'side') ctx3b.rotate(-Math.PI / 2);
+      if (probeDir === 'up') ctx3b.rotate(Math.PI);
+
+      ctx3b.fillStyle = '#475569';
+      ctx3b.strokeStyle = '#0f172a';
+      ctx3b.lineWidth = 2;
+      ctx3b.beginPath();
+      ctx3b.arc(0, 0, 14, Math.PI, 0);
+      ctx3b.closePath();
+      ctx3b.fill();
+      ctx3b.stroke();
+
+      const indent = (pProbe / 12000) * 8;
+      ctx3b.strokeStyle = '#dc2626';
+      ctx3b.lineWidth = 3;
+      ctx3b.beginPath();
+      ctx3b.moveTo(-14, 0);
+      ctx3b.quadraticCurveTo(0, -indent, 14, 0);
+      ctx3b.stroke();
+      ctx3b.restore();
+
+      ctx3b.fillStyle = '#ffffff';
+      ctx3b.strokeStyle = '#1e293b';
+      ctx3b.lineWidth = 4;
+      ctx3b.beginPath();
+      ctx3b.arc(gaugeCX, gaugeCY, gaugeR, 0, Math.PI * 2);
+      ctx3b.fill();
+      ctx3b.stroke();
+
+      for (let i = 0; i <= 12; i++) {
+        const angle = (Math.PI * 0.75) + (i / 12) * (Math.PI * 1.5);
+        const r1 = i % 2 === 0 ? gaugeR - 12 : gaugeR - 8;
+        const r2 = gaugeR - 4;
+        ctx3b.strokeStyle = i >= 9 ? '#dc2626' : '#334155';
+        ctx3b.lineWidth = i % 2 === 0 ? 2 : 1;
+        ctx3b.beginPath();
+        ctx3b.moveTo(gaugeCX + Math.cos(angle) * r1, gaugeCY + Math.sin(angle) * r1);
+        ctx3b.lineTo(gaugeCX + Math.cos(angle) * r2, gaugeCY + Math.sin(angle) * r2);
+        ctx3b.stroke();
+      }
+
+      const needleFrac = Math.min(1, pProbe / 12000);
+      const needleAng = (Math.PI * 0.75) + needleFrac * (Math.PI * 1.5);
+      ctx3b.strokeStyle = '#dc2626';
+      ctx3b.lineWidth = 3;
+      ctx3b.beginPath();
+      ctx3b.moveTo(gaugeCX, gaugeCY);
+      ctx3b.lineTo(gaugeCX + Math.cos(needleAng) * (gaugeR - 16), gaugeCY + Math.sin(needleAng) * (gaugeR - 16));
+      ctx3b.stroke();
+
+      ctx3b.fillStyle = '#0f172a';
+      ctx3b.beginPath();
+      ctx3b.arc(gaugeCX, gaugeCY, 5, 0, Math.PI * 2);
+      ctx3b.fill();
+
+      ctx3b.fillStyle = '#475569';
+      ctx3b.font = currentLang === 'en' ? 'bold 9.5px Arial' : 'bold 11px Arial';
+      ctx3b.textAlign = 'center';
+      ctx3b.fillText(t().c3bManometer, gaugeCX, gaugeCY + 28);
+
+      ctx3b.fillStyle = '#0f172a';
+      drawRoundRect(ctx3b, gaugeCX - 54, gaugeCY + gaugeR + 10, 108, 28, 6);
+      ctx3b.fill();
+      ctx3b.fillStyle = '#4ade80';
+      ctx3b.font = 'bold 13px monospace';
+      const gaugeDisplay = hiddenFields.t3pProbe ? '? Pa' : `${formatNum(pProbe)} Pa`;
+      ctx3b.fillText(gaugeDisplay, gaugeCX, gaugeCY + gaugeR + 29);
+
+      ctx3b.textAlign = 'left';
+      ctx3b.fillStyle = '#0f172a';
+      ctx3b.font = 'bold 13px Arial';
+      ctx3b.fillText(t().c3bLiquidHeader(liq.name, formatNum(D * 10)), tankX, 24);
+      ctx3b.fillStyle = '#ea580c';
+      ctx3b.font = 'bold 12px Arial';
+      ctx3b.fillText(t().c3bMembranesLabel, tankX + tankW + 10, bottomY + 22);
+    }
+
+    // Initialize
+    setLanguage('vi');
+    animateTab1();
+    requestAnimationFrame(animateTab2);
+  </script>
+</body>
+</html>
